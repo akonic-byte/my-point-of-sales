@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Allday Inventory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #f9f7f4;
+      font-family: 'Inter', -apple-system, sans-serif;
+      color: #1e2a3a;
+      padding: 0;
+      min-height: 100vh;
+    }
+    .container { max-width: 1360px; margin: 0 auto; padding: 20px 24px 60px; }
+
+    /* ===== DARK NAVY HEADER ===== */
+    .top-header {
+      background: #1a2a4a;
+      padding: 12px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .logo-wrapper {
+      width: 48px;
+      height: 48px;
+      background: #ffffff;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+      border: 2px solid #f39c12;
+      transition: 0.2s;
+      flex-shrink: 0;
+    }
+    .logo-wrapper:hover { border-color: #fff; }
+    .logo-wrapper img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
+    .logo-wrapper .placeholder-logo {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1a2a4a;
+      letter-spacing: -0.5px;
+    }
+    .company-name {
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 20px;
+      letter-spacing: 0.3px;
+    }
+    .company-name small {
+      font-weight: 400;
+      font-size: 14px;
+      color: #aab9d6;
+      margin-left: 8px;
+    }
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .btn {
+      background: transparent;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.25);
+      padding: 8px 18px;
+      border-radius: 30px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:hover { background: rgba(255,255,255,0.08); border-color: #f39c12; }
+    .btn-primary { background: #f39c12; color: #1a2a4a; border-color: #f39c12; font-weight: 600; }
+    .btn-primary:hover { background: #e08e0b; border-color: #e08e0b; box-shadow: 0 4px 15px rgba(243, 156, 18, 0.3); }
+    .btn-success { background: #2e7d32; color: #fff; border-color: #2e7d32; }
+    .btn-success:hover { background: #1e6b22; border-color: #1e6b22; }
+    .btn-danger { background: #c62828; color: #fff; border-color: #c62828; }
+    .btn-danger:hover { background: #b71c1c; border-color: #b71c1c; }
+    .btn-outline-white { border-color: rgba(255,255,255,0.4); color: #fff; }
+    .btn-outline-white:hover { background: rgba(255,255,255,0.1); border-color: #fff; }
+
+    /* ===== TOOLBAR ===== */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 20px 0 24px;
+      align-items: center;
+      background: #ffffff;
+      padding: 12px 20px;
+      border-radius: 14px;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.04);
+      border: 1px solid #e8e3dc;
+    }
+    .search-wrapper {
+      flex: 1;
+      min-width: 200px;
+      background: #f9f7f4;
+      border-radius: 30px;
+      border: 1px solid #ddd8d0;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      transition: 0.2s;
+    }
+    .search-wrapper:focus-within { border-color: #f39c12; box-shadow: 0 0 0 3px rgba(243, 156, 18, 0.12); }
+    .search-wrapper input {
+      border: none;
+      background: transparent;
+      padding: 10px 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      width: 100%;
+      outline: none;
+      color: #1e2a3a;
+    }
+    .search-wrapper input::placeholder { color: #9a8f82; }
+    .btn-ghost { background: transparent; color: #1e2a3a; border: 1px solid #ddd8d0; }
+    .btn-ghost:hover { background: #f0ece6; border-color: #c5bdb3; }
+
+    /* ===== PRODUCT GRID ===== */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+    .product-card {
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+      overflow: hidden;
+      border: 1px solid #ede9e3;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+    }
+    .product-card:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(26, 42, 74, 0.08); border-color: #f39c12; }
+    
+    .product-image {
+      width: 100%;
+      height: 130px;
+      background: #fcfaf7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-bottom: 1px solid #f0ece5;
+    }
+    .product-image img { width: 100%; height: 100%; object-fit: contain; padding: 10px; background: #fff; }
+    .product-image .placeholder-icon { font-size: 40px; color: #c5bdb3; }
+    
+    .product-info {
+      padding: 14px 16px 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .product-name {
+      font-weight: 600;
+      font-size: 15px;
+      color: #1a2a4a;
+      margin-bottom: 2px;
+      line-height: 1.3;
+    }
+    .product-sku {
+      font-size: 12px;
+      color: #7a8a9e;
+      margin-bottom: 8px;
+    }
+    .product-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: auto;
+      border-top: 1px solid #f0ece5;
+      padding-top: 10px;
+    }
+    .stock-badge {
+      background: #e8f0ea;
+      padding: 3px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #1e5a3a;
+    }
+    .stock-badge.low { background: #fef0e0; color: #b85a1a; }
+    .price-tag {
+      font-weight: 700;
+      color: #f39c12;
+      font-size: 16px;
+    }
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .card-actions .btn { flex: 1; justify-content: center; padding: 6px 8px; font-size: 13px; background: #f9f7f4; color: #1e2a3a; border-color: #ddd8d0; }
+    .card-actions .btn-success { background: #1a2a4a; color: #fff; border-color: #1a2a4a; }
+    .card-actions .btn-success:hover { background: #0f1d33; border-color: #0f1d33; }
+    
+    .badge-low {
+      background: #fef0e0;
+      color: #b85a1a;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+
+    /* ===== SIDE PANEL OVERLAY ===== */
+    .panel-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(26, 42, 74, 0.35);
+      backdrop-filter: blur(2px);
+      z-index: 998;
+      display: none;
+    }
+    .panel-overlay.active { display: block; }
+
+    /* ===== SIDE PANEL (RIGHT SIDE) ===== */
+    .details-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 100%;
+      width: 560px;
+      max-width: 92vw;
+      background: #ffffff;
+      z-index: 999;
+      box-shadow: -8px 0 40px rgba(0,0,0,0.15);
+      transform: translateX(100%);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow-y: auto;
+      padding: 28px 28px 100px;
+      border: none;
+      border-radius: 0;
+    }
+    .details-panel.active { transform: translateX(0); }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #f0ece5;
+      padding-bottom: 12px;
+      margin-bottom: 24px;
+      position: sticky;
+      top: 0;
+      background: #ffffff;
+      z-index: 5;
+      padding-top: 4px;
+    }
+    .panel-header h2 {
+      font-size: 22px;
+      font-weight: 600;
+      color: #1a2a4a;
+      margin: 0;
+    }
+    .panel-close-btn {
+      background: none;
+      border: none;
+      font-size: 30px;
+      color: #7a8a9e;
+      cursor: pointer;
+      padding: 0 6px;
+      line-height: 1;
+      transition: 0.2s;
+    }
+    .panel-close-btn:hover { color: #1a2a4a; transform: rotate(90deg); }
+
+    /* ===== FORM STYLES (inside side panel) ===== */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px 20px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group.full-width { grid-column: 1 / -1; }
+    .form-group label {
+      font-weight: 500;
+      font-size: 14px;
+      color: #3d4a5c;
+    }
+    .form-group input, .form-group textarea, .form-group select {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid #ddd8d0;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      background: #fcfaf7;
+      transition: 0.2s;
+      color: #1e2a3a;
+      width: 100%;
+    }
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+      outline: none;
+      border-color: #f39c12;
+      box-shadow: 0 0 0 3px rgba(243, 156, 18, 0.12);
+      background: #ffffff;
+    }
+    .form-group textarea { resize: vertical; min-height: 60px; }
+    
+    .image-upload-area {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      background: #fcfaf7;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px dashed #ddd8d0;
+    }
+    .image-preview {
+      width: 70px;
+      height: 70px;
+      border-radius: 10px;
+      object-fit: contain;
+      background: #fff;
+      border: 1px solid #ddd8d0;
+      padding: 4px;
+    }
+    .social-link-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .social-link-row input { flex: 1; }
+    
+    .details-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid #f0ece5;
+      flex-wrap: wrap;
+      position: sticky;
+      bottom: 0;
+      background: #ffffff;
+      padding-bottom: 12px;
+    }
+
+    /* ===== SELL MODAL ===== */
+    .modal-overlay {
+      position: fixed; top:0; left:0; width:100%; height:100%;
+      background: rgba(26, 42, 74, 0.4); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 1000; padding: 20px;
+    }
+    .modal-box {
+      background: #ffffff; border-radius: 20px; padding: 32px;
+      max-width: 460px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    }
+    .modal-box h2 { font-size: 22px; margin-bottom: 16px; color: #1a2a4a; }
+    .modal-box input {
+      width: 100%; padding: 12px 16px; border-radius: 12px;
+      border: 1px solid #ddd8d0; font-family: 'Inter', sans-serif;
+      margin-bottom: 14px; background: #fcfaf7;
+    }
+    .modal-box input:focus { outline: none; border-color: #f39c12; }
+    .modal-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 10px; }
+    .error-msg { color: #c62828; font-size: 14px; margin-top: 6px; }
+    
+    .status-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #ffffff; border-top: 1px solid #ede9e3;
+      padding: 8px 24px; font-size: 13px; color: #5a4f42;
+      display: flex; justify-content: space-between; z-index: 200;
+      flex-wrap: wrap;
+    }
+    .hidden { display: none !important; }
+    .empty-state { text-align: center; padding: 60px 20px; color: #7a8a9e; grid-column: 1 / -1; }
+    
+    .mode-indicator { font-size: 13px; color: #7a8a9e; margin: 8px 0 0 4px; }
+    #folderPrompt { text-align: center; padding: 30px; background: #ffffff; border-radius: 16px; border: 1px solid #ede9e3; margin-bottom: 20px; }
+    #folderPrompt p { font-size: 16px; margin-bottom: 12px; color: #3d4a5c; }
+
+    /* Scrollbar styling for side panel */
+    .details-panel::-webkit-scrollbar { width: 6px; }
+    .details-panel::-webkit-scrollbar-track { background: #f9f7f4; }
+    .details-panel::-webkit-scrollbar-thumb { background: #ddd8d0; border-radius: 10px; }
+    .details-panel::-webkit-scrollbar-thumb:hover { background: #c5bdb3; }
+  </style>
+</head>
+<body>
+
+<!-- ===== DARK NAVY HEADER ===== -->
+<div class="top-header">
+  <div class="brand-area">
+    <div class="logo-wrapper" id="logoUploadBtn" title="Click to upload your logo">
+      <span class="placeholder-logo" id="logoPlaceholder">A</span>
+      <img id="logoImg" style="display:none;" alt="Logo">
+    </div>
+    <div>
+      <div class="company-name">ALLDAY TECHNOLOGIES LIMITED <small>Inventory Control</small></div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-primary" id="addNewBtn">+ Add Product</button>
+    <button class="btn btn-outline-white" id="backupAllBtn">💾 Backup</button>
+    <button class="btn btn-outline-white" id="restoreBackupBtn">📂 Restore</button>
+    <input type="file" id="restoreFile" accept=".json" class="hidden">
+    <a href="history.html" class="btn btn-outline-white" target="_blank">📜 History</a>
+    <button class="btn btn-outline-white" id="changeFolderBtn" style="border-color:rgba(255,255,255,0.15);">📁 Folder</button>
+  </div>
+</div>
+
+<div class="container">
+  <!-- MODE INDICATOR & FOLDER PROMPT -->
+  <div id="modeIndicator" class="mode-indicator"></div>
+  
+  <div id="folderPrompt" class="hidden">
+    <p>📁 Select a folder on your PC to store inventory & sales data.</p>
+    <button class="btn btn-primary" id="selectFolderBtn">Select Folder</button>
+    <p style="margin-top:12px; font-size:13px; color:#7a8a9e;">(File System API – saves as real .json files)</p>
+  </div>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <div class="search-wrapper">
+      <input type="text" id="searchInput" placeholder="Search products, SKU, or category...">
+    </div>
+    <button class="btn btn-ghost" id="clearSearchBtn">Clear</button>
+    <button class="btn btn-ghost" id="exportBtn">⬇ Export</button>
+    <button class="btn btn-ghost" id="importBtn">⬆ Import</button>
+    <input type="file" id="importFile" accept=".json" class="hidden">
+    <button class="btn btn-danger" id="resetAllBtn" style="margin-left:auto;">⚠ Reset</button>
+  </div>
+
+  <!-- PRODUCT GRID -->
+  <div id="productGridContainer" class="product-grid"></div>
+</div>
+
+<!-- ===== SIDE PANEL OVERLAY ===== -->
+<div class="panel-overlay" id="panelOverlay"></div>
+
+<!-- ===== SIDE PANEL (Edit / Add) ===== -->
+<div id="detailsView" class="details-panel">
+  <div class="panel-header">
+    <h2 id="detailTitle">✏️ Edit Product</h2>
+    <button class="panel-close-btn" id="panelCloseBtn">✕</button>
+  </div>
+  <input type="hidden" id="editIndex" value="-1">
+  
+  <div class="form-grid">
+    <div class="form-group">
+      <label>Product Name</label>
+      <input type="text" id="editName" placeholder="e.g. Windows 11 Pro (ESD)">
+    </div>
+    <div class="form-group">
+      <label>SKU / License Code</label>
+      <input type="text" id="editSku" placeholder="e.g. MS-WIN11-ESD">
+    </div>
+    <div class="form-group">
+      <label>Version / Edition</label>
+      <input type="text" id="editVersion" placeholder="e.g. 22H2">
+    </div>
+    <div class="form-group">
+      <label>Category</label>
+      <select id="editCategory">
+        <option value="Operating Systems">Operating Systems</option>
+        <option value="Office Suites">Office Suites</option>
+        <option value="Antivirus & Security">Antivirus & Security</option>
+        <option value="Graphics & Design">Graphics & Design</option>
+        <option value="Utilities">Utilities</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+    
+    <div class="form-group">
+      <label>Purchase Price (₦)</label>
+      <input type="number" id="editPurchasePrice" placeholder="50000">
+    </div>
+    <div class="form-group">
+      <label>Selling Price (₦)</label>
+      <input type="number" id="editSellingPrice" placeholder="85000">
+    </div>
+    <div class="form-group">
+      <label>Current Stock</label>
+      <input type="number" id="editStock" placeholder="10">
+    </div>
+    <div class="form-group">
+      <label>Supplier</label>
+      <input type="text" id="editSupplier" placeholder="e.g. Microsoft NG">
+    </div>
+    
+    <div class="form-group full-width">
+      <label>System Requirements</label>
+      <input type="text" id="editRequirements" placeholder="e.g. 4GB RAM, 64-bit">
+    </div>
+    <div class="form-group full-width">
+      <label>Description</label>
+      <textarea id="editDescription" placeholder="Brief product description..."></textarea>
+    </div>
+    <div class="form-group full-width">
+      <label>Internal Notes</label>
+      <textarea id="editNotes" placeholder="Extra info..."></textarea>
+    </div>
+
+    <!-- Product Image -->
+    <div class="form-group full-width">
+      <label>Product Image</label>
+      <div class="image-upload-area">
+        <img id="imagePreview" src="" alt="Preview" class="image-preview" style="display:none;">
+        <span id="imagePlaceholder" style="color:#7a8a9e;">No image uploaded</span>
+        <input type="file" id="imageInput" accept="image/*" style="flex:1;">
+      </div>
+    </div>
+
+    <!-- Support Links -->
+    <div class="form-group full-width">
+      <label>Support / Download Links</label>
+      <div id="socialLinksContainer"></div>
+      <button class="btn btn-ghost" id="addSocialLinkBtn" style="margin-top:6px; align-self:flex-start;">+ Add Link</button>
+    </div>
+  </div>
+
+  <div class="details-actions">
+    <button class="btn btn-ghost" id="backToHomeBtn">← Back</button>
+    <button class="btn btn-danger" id="deleteProductBtn">Delete</button>
+    <button class="btn btn-primary" id="saveDetailsBtn">💾 Save Product</button>
+  </div>
+</div>
+
+<!-- SELL MODAL -->
+<div id="sellModal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <h2>💸 Sell Product</h2>
+    <p id="sellProductName" style="font-weight:600; color:#1a2a4a; margin-bottom:8px;"></p>
+    <p style="color:#5a4f42;">Current Stock: <strong id="sellCurrentStock">0</strong></p>
+    
+    <label style="font-weight:500; display:block; margin-top:12px;">Customer Name / Company</label>
+    <input type="text" id="sellCustomer" placeholder="e.g. Bola Adebayo">
+    
+    <label style="font-weight:500; display:block;">Quantity</label>
+    <input type="number" id="sellQuantity" value="1" min="1">
+    
+    <label style="font-weight:500; display:block;">Final Selling Price (per unit)</label>
+    <input type="number" id="sellPrice" placeholder="85000">
+    
+    <p id="sellError" class="error-msg"></p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="sellCancelBtn">Cancel</button>
+      <button class="btn btn-success" id="sellConfirmBtn">✔ Confirm Sale</button>
+    </div>
+  </div>
+</div>
+
+<!-- STATUS BAR -->
+<div id="statusBar" class="status-bar">
+  <span id="folderPath">📁 Folder: Browser Storage</span>
+  <span id="statusMsg">Ready.</span>
+</div>
+
+<script>
+  (() => {
+    // ==================== SETTINGS (Logo) ====================
+    const SETTINGS_KEY = 'allday_settings';
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(SETTINGS_KEY);
+        return raw ? JSON.parse(raw) : { logo: null };
+      } catch { return { logo: null }; }
+    }
+    function saveSettings(settings) {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    }
+
+    function applyLogo() {
+      const settings = loadSettings();
+      const img = document.getElementById('logoImg');
+      const placeholder = document.getElementById('logoPlaceholder');
+      if (settings.logo && settings.logo.startsWith('data:')) {
+        img.src = settings.logo;
+        img.style.display = 'block';
+        placeholder.style.display = 'none';
+      } else {
+        img.style.display = 'none';
+        placeholder.style.display = 'block';
+      }
+    }
+
+    // Logo upload
+    document.getElementById('logoUploadBtn').addEventListener('click', function() {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'image/*';
+      input.onchange = function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          const settings = loadSettings();
+          settings.logo = ev.target.result;
+          saveSettings(settings);
+          applyLogo();
+          setStatus('✅ Logo updated!');
+        };
+        reader.readAsDataURL(file);
+      };
+      input.click();
+    });
+
+    // ==================== DATA ====================
+    const LS_INV_KEY = 'inv_products';
+    const LS_HIST_KEY = 'inv_sales';
+
+    // Default Inventory – Allday Technologies shop items
+    const DEFAULT_PRODUCTS = [
+      { name: "Office 2019 Pro Plus (Pack)", sku: "MS-OFF2019-PACK", version: "Pro Plus Perpetual", category: "Office Suites", purchasePrice: 22000, sellingPrice: 30000, stock: 15, supplier: "Microsoft NG", dateAdded: "2026-01-01", requirements: "Windows 10+", description: "Word, Excel, PPT, Outlook, Publisher", notes: "Physical pack", image: "", socialLinks: [], attachments: [] },
+      { name: "Windows 11 Pro (Pack)", sku: "MS-WIN11-PACK", version: "22H2 Retail Box", category: "Operating Systems", purchasePrice: 15000, sellingPrice: 20000, stock: 12, supplier: "Microsoft NG", dateAdded: "2026-02-01", requirements: "TPM 2.0, 4GB RAM", description: "Physical retail box", notes: "Popular", image: "", socialLinks: [], attachments: [] },
+      { name: "Windows 11 Pro (ESD)", sku: "MS-WIN11-ESD", version: "22H2 Digital", category: "Operating Systems", purchasePrice: 28000, sellingPrice: 39000, stock: 20, supplier: "Microsoft NG", dateAdded: "2026-03-01", requirements: "TPM 2.0, 4GB RAM", description: "Electronic Software Delivery", notes: "High margin", image: "", socialLinks: [], attachments: [] },
+      { name: "Windows 10 Pro (ESD)", sku: "MS-WIN10-ESD", version: "22H2 Digital", category: "Operating Systems", purchasePrice: 20000, sellingPrice: 30000, stock: 8, supplier: "Microsoft NG", dateAdded: "2026-04-01", requirements: "2GB RAM", description: "Electronic Software Delivery", notes: "Legacy support", image: "", socialLinks: [], attachments: [] },
+      { name: "Microsoft 365 Family", sku: "MS-365-FAM", version: "1-Year / 6 Users", category: "Office Suites", purchasePrice: 65000, sellingPrice: 95000, stock: 6, supplier: "Microsoft NG", dateAdded: "2026-05-01", requirements: "Internet", description: "Office apps + 1TB OneDrive", notes: "Subscription", image: "", socialLinks: [], attachments: [] },
+      { name: "Quick Heal Total Security", sku: "QH-TOTAL", version: "1-Year / 3 Devices", category: "Antivirus & Security", purchasePrice: 12000, sellingPrice: 25000, stock: 25, supplier: "Quick Heal NG", dateAdded: "2026-06-01", requirements: "Windows 10+", description: "Antivirus + Firewall", notes: "Best seller", image: "", socialLinks: [], attachments: [] },
+      { name: "Quick Heal Internet Security", sku: "QH-INT", version: "1-Year / 1 Device", category: "Antivirus & Security", purchasePrice: 6000, sellingPrice: 15000, stock: 18, supplier: "Quick Heal NG", dateAdded: "2026-06-15", requirements: "Windows 10+", description: "Essential protection", notes: "Budget", image: "", socialLinks: [], attachments: [] },
+      { name: "Adobe Acrobat Pro", sku: "ADO-ACRO", version: "2026 Perpetual", category: "Graphics & Design", purchasePrice: 65000, sellingPrice: 100000, stock: 5, supplier: "Adobe Partner", dateAdded: "2026-06-20", requirements: "2GB RAM", description: "PDF editor + e-sign", notes: "Low stock", image: "", socialLinks: [], attachments: [] }
+    ];
+
+    // ==================== BACKEND (Hybrid) ====================
+    const hasFileSystemAPI = (typeof window.showDirectoryPicker === 'function') && window.isSecureContext;
+    let backend = null;
+    let dirHandle = null;
+    let db = null;
+    const DB_NAME = 'allday_fs';
+    const STORE_NAME = 'handles';
+
+    function lsLoad(key, def) { try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : def; } catch(e) { return def; } }
+    function lsSave(key, data) { localStorage.setItem(key, JSON.stringify(data)); }
+
+    const lsBackend = {
+      products: [], history: [],
+      async init() { this.products = lsLoad(LS_INV_KEY, DEFAULT_PRODUCTS); this.history = lsLoad(LS_HIST_KEY, []); return this; },
+      getProducts() { return this.products; },
+      getHistory() { return this.history; },
+      async saveProduct(index, data) {
+        if (index >=0 && index < this.products.length) this.products[index] = data;
+        else this.products.push(data);
+        lsSave(LS_INV_KEY, this.products);
+      },
+      async deleteProduct(index) { this.products.splice(index,1); lsSave(LS_INV_KEY, this.products); },
+      async addSale(sale) { this.history.push(sale); lsSave(LS_HIST_KEY, this.history); },
+      async clearHistory() { this.history = []; lsSave(LS_HIST_KEY, []); },
+      async resetAll() { this.products = DEFAULT_PRODUCTS; this.history = []; lsSave(LS_INV_KEY, this.products); lsSave(LS_HIST_KEY, []); },
+      async setHistory(data) { this.history = data; lsSave(LS_HIST_KEY, data); }
+    };
+
+    // File System
+    async function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore(STORE_NAME);
+        req.onsuccess = () => { db = req.result; resolve(); };
+        req.onerror = reject;
+      });
+    }
+    async function storeDirHandle(handle) {
+      if (!db) await openDB();
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const store = tx.objectStore(STORE_NAME);
+      store.clear().onsuccess = () => store.put(handle, 'dir');
+      await tx.complete;
+    }
+    async function getStoredDirHandle() {
+      if (!db) await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const store = tx.objectStore(STORE_NAME);
+        store.get('dir').onsuccess = e => resolve(e.target.result);
+        store.get('dir').onerror = reject;
+      });
+    }
+    async function listJsonFiles() {
+      if (!dirHandle) return [];
+      const files = [];
+      for await (const [name, handle] of dirHandle.entries()) {
+        if (name.endsWith('.json') && handle.kind === 'file') files.push({ name, handle });
+      }
+      return files;
+    }
+    async function readJsonFile(fileHandle) {
+      const file = await fileHandle.getFile();
+      return JSON.parse(await file.text());
+    }
+    async function writeJsonFile(fileName, data) {
+      const fileHandle = await dirHandle.getFileHandle(fileName, { create: true });
+      const writable = await fileHandle.createWritable();
+      await writable.write(JSON.stringify(data, null, 2));
+      await writable.close();
+    }
+
+    const fsBackend = {
+      products: [], history: [],
+      async init() {
+        if (dirHandle) { await this.reloadFromDisk(); return this; }
+        const handle = await getStoredDirHandle();
+        if (handle) {
+          const opts = { mode: 'readwrite' };
+          if ((await handle.queryPermission(opts)) === 'granted' || (await handle.requestPermission(opts)) === 'granted') {
+            dirHandle = handle; updateFolderPath();
+          } else { dirHandle = null; await storeDirHandle(null); return null; }
+        }
+        if (dirHandle) { await this.reloadFromDisk(); return this; }
+        return null;
+      },
+      async reloadFromDisk() {
+        this.products = []; this.history = [];
+        const files = await listJsonFiles();
+        let invFile = null, histFile = null;
+        for (const f of files) {
+          if (f.name === 'inventory.json') invFile = f;
+          else if (f.name === 'sales_history.json') histFile = f;
+        }
+        if (invFile) {
+          try { this.products = await readJsonFile(invFile.handle); } catch(e) { this.products = DEFAULT_PRODUCTS; }
+        } else { this.products = DEFAULT_PRODUCTS; await writeJsonFile('inventory.json', this.products); }
+        if (histFile) {
+          try { this.history = await readJsonFile(histFile.handle); } catch(e) { this.history = []; }
+        } else { this.history = []; await writeJsonFile('sales_history.json', this.history); }
+      },
+      getProducts() { return this.products; },
+      getHistory() { return this.history; },
+      async saveProduct(index, data) {
+        if (index >=0 && index < this.products.length) this.products[index] = data;
+        else this.products.push(data);
+        await writeJsonFile('inventory.json', this.products);
+        await this.reloadFromDisk();
+      },
+      async deleteProduct(index) { this.products.splice(index,1); await writeJsonFile('inventory.json', this.products); await this.reloadFromDisk(); },
+      async addSale(sale) { this.history.push(sale); await writeJsonFile('sales_history.json', this.history); await this.reloadFromDisk(); },
+      async clearHistory() { this.history = []; await writeJsonFile('sales_history.json', this.history); await this.reloadFromDisk(); },
+      async resetAll() { this.products = DEFAULT_PRODUCTS; this.history = []; await writeJsonFile('inventory.json', this.products); await writeJsonFile('sales_history.json', this.history); await this.reloadFromDisk(); },
+      async setHistory(data) { this.history = data; await writeJsonFile('sales_history.json', data); await this.reloadFromDisk(); },
+      async setFolder(handle) {
+        dirHandle = handle; updateFolderPath(); await storeDirHandle(handle);
+        await this.reloadFromDisk();
+      }
+    };
+
+    // ==================== UI LOGIC ====================
+    let currentEditIndex = -1;
+    let currentImageData = "";
+    let currentSellIndex = -1;
+
+    function setStatus(msg, isError = false) {
+      const el = document.getElementById('statusMsg');
+      if (el) { el.textContent = msg; el.style.color = isError ? '#c62828' : '#1e2a3a'; }
+    }
+    function updateFolderPath() {
+      document.getElementById('folderPath').textContent = '📁 Folder: ' + (dirHandle ? dirHandle.name : 'Browser Storage');
+    }
+    function escapeHtml(text) { return String(text).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'})[m]); }
+
+    // ===== SIDE PANEL CONTROLS =====
+    function openSidePanel() {
+      document.getElementById('panelOverlay').classList.add('active');
+      document.getElementById('detailsView').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeSidePanel() {
+      document.getElementById('panelOverlay').classList.remove('active');
+      document.getElementById('detailsView').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    // RENDER PRODUCT GRID
+    async function renderProductGrid(filterText = '') {
+      const container = document.getElementById('productGridContainer');
+      const products = backend.getProducts();
+      const filter = filterText.toLowerCase().trim();
+      const matches = products.filter(p =>
+        (p.name || '').toLowerCase().includes(filter) ||
+        (p.sku || '').toLowerCase().includes(filter) ||
+        (p.category || '').toLowerCase().includes(filter)
+      );
+      
+      if (matches.length === 0) {
+        container.innerHTML = `<div class="empty-state">📭 No products found. Click "Add Product" to get started.</div>`;
+        return;
+      }
+
+      container.innerHTML = matches.map((p, idx) => {
+        const realIndex = products.indexOf(p);
+        const isLow = (p.stock || 0) < 5;
+        const imgSrc = p.image && p.image.startsWith('data:') ? p.image : '';
+        return `
+          <div class="product-card" data-index="${realIndex}">
+            <div class="product-image">
+              ${imgSrc ? `<img src="${imgSrc}" alt="${escapeHtml(p.name)}">` : `<span class="placeholder-icon">🖥️</span>`}
+            </div>
+            <div class="product-info">
+              <div class="product-name">${escapeHtml(p.name)} ${isLow ? '<span class="badge-low">LOW</span>' : ''}</div>
+              <div class="product-sku">${escapeHtml(p.sku)} • ${escapeHtml(p.category)}</div>
+              <div class="product-meta">
+                <span class="stock-badge ${isLow ? 'low' : ''}">📦 ${p.stock || 0}</span>
+                <span class="price-tag">₦${(p.sellingPrice || 0).toLocaleString()}</span>
+              </div>
+              <div class="card-actions">
+                <button class="btn btn-success sell-btn" data-index="${realIndex}">Sell</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      container.querySelectorAll('.sell-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => { e.stopPropagation(); openSellModal(parseInt(btn.dataset.index)); });
+      });
+      container.querySelectorAll('.product-card').forEach(card => {
+        card.addEventListener('click', () => openDetailsView(parseInt(card.dataset.index)));
+      });
+    }
+
+    // ==================== SELL MODAL ====================
+    function openSellModal(index) {
+      const product = backend.getProducts()[index];
+      if (!product) return;
+      currentSellIndex = index;
+      document.getElementById('sellProductName').textContent = `Product: ${product.name}`;
+      document.getElementById('sellCurrentStock').textContent = product.stock || 0;
+      document.getElementById('sellQuantity').value = 1;
+      document.getElementById('sellPrice').value = product.sellingPrice || 0;
+      document.getElementById('sellCustomer').value = '';
+      document.getElementById('sellError').textContent = '';
+      document.getElementById('sellModal').classList.remove('hidden');
+    }
+
+    async function confirmSale() {
+      const product = backend.getProducts()[currentSellIndex];
+      if (!product) return;
+      const qty = parseInt(document.getElementById('sellQuantity').value);
+      const unitPrice = parseFloat(document.getElementById('sellPrice').value);
+      const customer = document.getElementById('sellCustomer').value.trim() || 'Walk-in Customer';
+      const stock = product.stock || 0;
+
+      if (!qty || qty < 1) { document.getElementById('sellError').textContent = 'Valid quantity required.'; return; }
+      if (!unitPrice || unitPrice < 1) { document.getElementById('sellError').textContent = 'Valid price required.'; return; }
+      if (qty > stock) { document.getElementById('sellError').textContent = `Only ${stock} in stock.`; return; }
+
+      product.stock = stock - qty;
+      await backend.saveProduct(currentSellIndex, product);
+
+      const sale = {
+        id: 'SALE-' + Date.now(),
+        productName: product.name,
+        sku: product.sku,
+        quantity: qty,
+        unitPrice: unitPrice,
+        total: qty * unitPrice,
+        customer: customer,
+        timestamp: new Date().toLocaleString('en-NG', { hour12: false })
+      };
+      await backend.addSale(sale);
+
+      document.getElementById('sellModal').classList.add('hidden');
+      setStatus(`✅ Sold ${qty} x ${product.name} to ${customer} for ₦${(qty*unitPrice).toLocaleString()}`);
+      await renderProductGrid(document.getElementById('searchInput').value);
+    }
+
+    document.getElementById('sellConfirmBtn').addEventListener('click', confirmSale);
+    document.getElementById('sellCancelBtn').addEventListener('click', () => {
+      document.getElementById('sellModal').classList.add('hidden');
+    });
+
+    // ==================== DETAILS VIEW (SIDE PANEL) ====================
+    function openDetailsView(index) {
+      const product = backend.getProducts()[index];
+      if (!product) return;
+      currentEditIndex = index;
+      document.getElementById('detailTitle').textContent = product.name ? `✏️ Edit ${product.name}` : '➕ Add Product';
+      document.getElementById('editIndex').value = index;
+
+      document.getElementById('editName').value = product.name || '';
+      document.getElementById('editSku').value = product.sku || '';
+      document.getElementById('editVersion').value = product.version || '';
+      document.getElementById('editCategory').value = product.category || 'Other';
+      document.getElementById('editPurchasePrice').value = product.purchasePrice || '';
+      document.getElementById('editSellingPrice').value = product.sellingPrice || '';
+      document.getElementById('editStock').value = product.stock || 0;
+      document.getElementById('editSupplier').value = product.supplier || '';
+      document.getElementById('editRequirements').value = product.requirements || '';
+      document.getElementById('editDescription').value = product.description || '';
+      document.getElementById('editNotes').value = product.notes || '';
+
+      currentImageData = product.image || '';
+      const preview = document.getElementById('imagePreview');
+      const placeholder = document.getElementById('imagePlaceholder');
+      if (currentImageData && currentImageData.startsWith('data:')) {
+        preview.src = currentImageData;
+        preview.style.display = 'block';
+        placeholder.style.display = 'none';
+      } else {
+        preview.style.display = 'none';
+        placeholder.style.display = 'inline';
+      }
+
+      renderSocialLinks(product.socialLinks || []);
+      openSidePanel();
+    }
+
+    function renderSocialLinks(links) {
+      const container = document.getElementById('socialLinksContainer');
+      container.innerHTML = '';
+      const arr = links.length ? links : [{platform:'', url:''}];
+      arr.forEach(link => {
+        const row = document.createElement('div');
+        row.className = 'social-link-row';
+        row.innerHTML = `
+          <input type="text" class="link-platform" placeholder="Platform (e.g. Download)" value="${escapeHtml(link.platform || '')}">
+          <input type="text" class="link-url" placeholder="URL" value="${escapeHtml(link.url || '')}">
+          <button class="btn btn-ghost" style="padding:4px 12px;" onclick="this.closest('.social-link-row').remove()">✕</button>`;
+        container.appendChild(row);
+      });
+    }
+
+    function collectSocialLinks() {
+      const rows = document.querySelectorAll('#socialLinksContainer .social-link-row');
+      const links = [];
+      rows.forEach(row => {
+        const platform = row.querySelector('.link-platform').value.trim();
+        const url = row.querySelector('.link-url').value.trim();
+        if (platform || url) links.push({ platform, url });
+      });
+      return links;
+    }
+
+    async function saveCurrentDetails() {
+      const index = parseInt(document.getElementById('editIndex').value);
+      if (isNaN(index) || index < 0) { alert('Error saving'); return; }
+      
+      const data = {
+        name: document.getElementById('editName').value.trim(),
+        sku: document.getElementById('editSku').value.trim(),
+        version: document.getElementById('editVersion').value.trim(),
+        category: document.getElementById('editCategory').value,
+        purchasePrice: parseFloat(document.getElementById('editPurchasePrice').value) || 0,
+        sellingPrice: parseFloat(document.getElementById('editSellingPrice').value) || 0,
+        stock: parseInt(document.getElementById('editStock').value) || 0,
+        supplier: document.getElementById('editSupplier').value.trim(),
+        requirements: document.getElementById('editRequirements').value.trim(),
+        description: document.getElementById('editDescription').value.trim(),
+        notes: document.getElementById('editNotes').value.trim(),
+        socialLinks: collectSocialLinks(),
+        image: currentImageData,
+        attachments: []
+      };
+
+      try {
+        await backend.saveProduct(index, data);
+        setStatus('✅ Product saved.');
+        closeSidePanel();
+        await renderProductGrid(document.getElementById('searchInput').value);
+      } catch (err) { setStatus('Save failed: ' + err.message, true); }
+    }
+
+    async function deleteCurrentProduct() {
+      if (currentEditIndex < 0) return;
+      if (!confirm('Permanently delete this product?')) return;
+      try {
+        await backend.deleteProduct(currentEditIndex);
+        setStatus('Product deleted.');
+        closeSidePanel();
+        await renderProductGrid('');
+      } catch (err) { setStatus('Delete failed: ' + err.message, true); }
+    }
+
+    function goBackHome() {
+      closeSidePanel();
+    }
+
+    async function addNewProduct() {
+      const empty = {
+        name: '', sku: '', version: '', category: 'Other', dateAdded: new Date().toISOString().slice(0,10),
+        purchasePrice: 0, sellingPrice: 0, stock: 0, supplier: '',
+        requirements: '', description: '', notes: '', socialLinks: [], image: '', attachments: []
+      };
+      try {
+        await backend.saveProduct(-1, empty);
+        await renderProductGrid('');
+        const newIndex = backend.getProducts().length - 1;
+        openDetailsView(newIndex);
+        setStatus('New product created.');
+      } catch (err) { setStatus('Creation failed: ' + err.message, true); }
+    }
+
+    // ==================== BACKUP & RESTORE (FIXED) ====================
+    async function backupAll() {
+      const data = {
+        version: "3.0",
+        exportedAt: new Date().toISOString(),
+        inventory: backend.getProducts(),
+        salesHistory: backend.getHistory()
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `allday_backup_${new Date().toISOString().slice(0,10)}.json`; a.click();
+      URL.revokeObjectURL(url);
+      setStatus('✅ Backup downloaded.');
+    }
+
+    async function restoreBackup(file) {
+      const text = await file.text();
+      try {
+        const data = JSON.parse(text);
+        
+        // CASE 1: Full backup format (has inventory + salesHistory)
+        if (data.inventory && data.salesHistory) {
+          if (!confirm(`Restore ${data.inventory.length} products & ${data.salesHistory.length} sales? This will OVERWRITE current data.`)) return;
+          
+          if (backend === fsBackend) {
+            await writeJsonFile('inventory.json', data.inventory);
+            await writeJsonFile('sales_history.json', data.salesHistory);
+            await backend.reloadFromDisk();
+          } else {
+            lsSave(LS_INV_KEY, data.inventory);
+            lsSave(LS_HIST_KEY, data.salesHistory);
+            await backend.init();
+          }
+          await renderProductGrid('');
+          setStatus(`✅ Restored ${data.inventory.length} products & ${data.salesHistory.length} sales.`);
+          return;
+        }
+        
+        // CASE 2: Plain inventory array (from "Export Inventory" or older standalone export)
+        if (Array.isArray(data)) {
+          if (!confirm(`Restore ${data.length} products from inventory export? (Your sales history will remain unchanged).`)) return;
+          
+          if (backend === fsBackend) {
+            await writeJsonFile('inventory.json', data);
+            await backend.reloadFromDisk();
+          } else {
+            lsSave(LS_INV_KEY, data);
+            await backend.init();
+          }
+          await renderProductGrid('');
+          setStatus(`✅ Restored ${data.length} products from export.`);
+          return;
+        }
+
+        // CASE 3: Unrecognized format
+        throw new Error('Unsupported file format. Please use a Backup file or Inventory Export.');
+        
+      } catch (err) {
+        alert('Restore failed: ' + err.message);
+      }
+    }
+
+    function exportInventory() {
+      const data = backend.getProducts();
+      const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'inventory_export.json'; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function importInventory(file) {
+      const text = await file.text();
+      try {
+        const imported = JSON.parse(text);
+        if (!Array.isArray(imported)) throw new Error('Invalid');
+        if (!confirm(`Replace inventory with ${imported.length} items?`)) return;
+        if (backend === fsBackend) {
+          await writeJsonFile('inventory.json', imported);
+          await backend.reloadFromDisk();
+        } else {
+          lsSave(LS_INV_KEY, imported);
+          await backend.init();
+        }
+        await renderProductGrid('');
+        setStatus('✅ Inventory imported.');
+      } catch (err) { alert('Import failed: ' + err.message); }
+    }
+
+    async function resetAll() {
+      if (!confirm('DELETE ALL PRODUCTS & HISTORY? Cannot undo.')) return;
+      await backend.resetAll();
+      await renderProductGrid('');
+      setStatus('All data reset to defaults.');
+    }
+
+    // ==================== IMAGE HANDLING ====================
+    document.getElementById('imageInput').addEventListener('change', function(e) {
+      const file = this.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        currentImageData = ev.target.result;
+        const preview = document.getElementById('imagePreview');
+        const placeholder = document.getElementById('imagePlaceholder');
+        preview.src = currentImageData;
+        preview.style.display = 'block';
+        placeholder.style.display = 'none';
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // ==================== INIT ====================
+    window.addEventListener('DOMContentLoaded', async () => {
+      applyLogo();
+
+      if (hasFileSystemAPI) {
+        backend = fsBackend;
+        const result = await fsBackend.init();
+        if (result === null) {
+          document.getElementById('folderPrompt').classList.remove('hidden');
+          document.getElementById('modeIndicator').textContent = '📂 Mode: File System (select folder)';
+        } else {
+          document.getElementById('folderPrompt').classList.add('hidden');
+          document.getElementById('modeIndicator').textContent = '📂 Mode: File System (live folder)';
+          renderProductGrid('');
+        }
+      } else {
+        backend = lsBackend;
+        await backend.init();
+        document.getElementById('folderPrompt').classList.add('hidden');
+        document.getElementById('modeIndicator').textContent = '💾 Mode: Browser Storage (export to backup)';
+        renderProductGrid('');
+      }
+
+      // Events
+      document.getElementById('selectFolderBtn').addEventListener('click', async () => {
+        try {
+          const handle = await window.showDirectoryPicker({ mode: 'readwrite' });
+          await fsBackend.setFolder(handle);
+          document.getElementById('folderPrompt').classList.add('hidden');
+          document.getElementById('modeIndicator').textContent = '📂 Mode: File System (live folder)';
+          renderProductGrid('');
+        } catch (err) { if (err.name !== 'AbortError') alert('Could not open folder: ' + err.message); }
+      });
+      document.getElementById('changeFolderBtn').addEventListener('click', async () => {
+        if (!hasFileSystemAPI) return alert('File System API not supported in this browser.');
+        try {
+          const handle = await window.showDirectoryPicker({ mode: 'readwrite' });
+          await fsBackend.setFolder(handle);
+          renderProductGrid('');
+        } catch (err) { if (err.name !== 'AbortError') alert('Could not open folder: ' + err.message); }
+      });
+      document.getElementById('searchInput').addEventListener('input', e => renderProductGrid(e.target.value));
+      document.getElementById('clearSearchBtn').addEventListener('click', () => { document.getElementById('searchInput').value = ''; renderProductGrid(''); });
+      document.getElementById('addNewBtn').addEventListener('click', addNewProduct);
+      
+      // Side panel controls
+      document.getElementById('backToHomeBtn').addEventListener('click', goBackHome);
+      document.getElementById('panelCloseBtn').addEventListener('click', goBackHome);
+      document.getElementById('panelOverlay').addEventListener('click', goBackHome);
+      
+      document.getElementById('saveDetailsBtn').addEventListener('click', saveCurrentDetails);
+      document.getElementById('deleteProductBtn').addEventListener('click', deleteCurrentProduct);
+      
+      document.getElementById('addSocialLinkBtn').addEventListener('click', () => {
+        const container = document.getElementById('socialLinksContainer');
+        const row = document.createElement('div');
+        row.className = 'social-link-row';
+        row.innerHTML = `
+          <input type="text" class="link-platform" placeholder="Platform (e.g. Download)">
+          <input type="text" class="link-url" placeholder="URL">
+          <button class="btn btn-ghost" style="padding:4px 12px;" onclick="this.closest('.social-link-row').remove()">✕</button>`;
+        container.appendChild(row);
+      });
+      document.getElementById('exportBtn').addEventListener('click', exportInventory);
+      document.getElementById('importBtn').addEventListener('click', () => document.getElementById('importFile').click());
+      document.getElementById('importFile').addEventListener('change', e => { if (e.target.files[0]) importInventory(e.target.files[0]); e.target.value = ''; });
+      document.getElementById('backupAllBtn').addEventListener('click', backupAll);
+      document.getElementById('restoreBackupBtn').addEventListener('click', () => document.getElementById('restoreFile').click());
+      document.getElementById('restoreFile').addEventListener('change', e => { if (e.target.files[0]) restoreBackup(e.target.files[0]); e.target.value = ''; });
+      document.getElementById('resetAllBtn').addEventListener('click', resetAll);
+    });
+  })();
+</script>
+</body>
+</html>
